@@ -1,124 +1,85 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '../services/authService';
 
 const AuthContext = createContext();
 
-const authReducer = (state, action) => {
-  switch (action.type) {
-    case 'LOGIN_SUCCESS':
-      return {
-        ...state,
-        isAuthenticated: true,
-        user: action.payload.user,
-        token: action.payload.token,
-        loading: false
-      };
-    case 'LOGOUT':
-      return {
-        ...state,
-        isAuthenticated: false,
-        user: null,
-        token: null,
-        loading: false
-      };
-    case 'SET_LOADING':
-      return {
-        ...state,
-        loading: action.payload
-      };
-    case 'SET_USER':
-      return {
-        ...state,
-        user: action.payload,
-        isAuthenticated: true
-      };
-    default:
-      return state;
-  }
-};
-
 export const AuthProvider = ({ children }) => {
-  const [state, dispatch] = useReducer(authReducer, {
-    isAuthenticated: false,
-    user: null,
-    token: null,
-    loading: true
-  });
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
 
+  // Load user from localStorage on mount
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const user = localStorage.getItem('user');
-    
-    if (token && user) {
-      dispatch({
-        type: 'LOGIN_SUCCESS',
-        payload: {
-          token,
-          user: JSON.parse(user)
-        }
-      });
-    } else {
-      dispatch({ type: 'SET_LOADING', payload: false });
+    const storedToken = localStorage.getItem('token');
+    const storedUser = localStorage.getItem('user');
+
+    if (storedToken && storedUser) {
+      setToken(storedToken);
+      setUser(JSON.parse(storedUser));
+      setIsAuthenticated(true);
     }
+    setLoading(false);
   }, []);
 
   const login = async (credentials) => {
     try {
-      dispatch({ type: 'SET_LOADING', payload: true });
+      setLoading(true);
       const response = await authService.login(credentials);
-      
+
       localStorage.setItem('token', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
-      
-      dispatch({
-        type: 'LOGIN_SUCCESS',
-        payload: response
-      });
-      
+
+      setToken(response.token);
+      setUser(response.user);
+      setIsAuthenticated(true);
+      setLoading(false);
+
       return response;
     } catch (error) {
-      dispatch({ type: 'SET_LOADING', payload: false });
+      setLoading(false);
       throw error;
     }
   };
 
   const register = async (userData) => {
     try {
-      dispatch({ type: 'SET_LOADING', payload: true });
+      setLoading(true);
       const response = await authService.register(userData);
-      
+
       localStorage.setItem('token', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
-      
-      dispatch({
-        type: 'LOGIN_SUCCESS',
-        payload: response
-      });
-      
+
+      setToken(response.token);
+      setUser(response.user);
+      setIsAuthenticated(true);
+      setLoading(false);
+
       return response;
     } catch (error) {
-      dispatch({ type: 'SET_LOADING', payload: false });
+      setLoading(false);
       throw error;
     }
   };
 
   const logout = () => {
     authService.logout();
-    dispatch({ type: 'LOGOUT' });
+    setToken(null);
+    setUser(null);
+    setIsAuthenticated(false);
   };
 
   const value = {
-    ...state,
+    user,
+    token,
+    isAuthenticated,
+    loading,
     login,
     register,
     logout
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {

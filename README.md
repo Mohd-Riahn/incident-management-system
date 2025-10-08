@@ -1,287 +1,114 @@
 # Incident Management System
 
-A full-stack web application for managing incident reports with user authentication and role-based access control.
+A full‑stack Incident Management application with a Node.js/Express + MongoDB backend and a React (CRA) + Tailwind frontend.
 
-## Features
+- भाषा: Hindi + English (bilingual)
+- Monorepo layout: `backend` (API) and `frontend` (Web UI)
 
-### Frontend (React.js + Tailwind CSS)
-- **User Authentication**: Registration, Login, Forgot Password
-- **Incident Management**: Create, View, Edit, Delete incidents
-- **Responsive Design**: Modern UI with Tailwind CSS
-- **Protected Routes**: Secure access to authenticated pages
+## Folder Structure / फ़ोल्डर संरचना
 
-### Backend (Node.js + Express + MongoDB)
-- **RESTful API**: Complete CRUD operations for incidents
-- **JWT Authentication**: Secure token-based authentication
-- **User Management**: Registration with auto-fetch city/country
-- **Incident Tracking**: Unique incident ID generation (FW + 5-digit + Year)
-- **Data Validation**: Input validation and error handling
-
-## Technology Stack
-
-### Backend
-- Node.js (v14+)
-- Express.js
-- MongoDB with Mongoose
-- JWT for authentication
-- bcryptjs for password hashing
-- CORS for cross-origin requests
-
-### Frontend
-- React.js
-- Tailwind CSS for styling
-- React Router for navigation
-- Axios for API calls
-- Context API for state management
-
-## Prerequisites
-
-- Node.js (v14 or higher)
-- MongoDB (local installation or MongoDB Atlas)
-- npm or yarn package manager
-
-## Installation & Setup
-
-### 1. Clone the Repository
-```bash
-git clone <repository-url>
-cd task-job2
+```
+D:\incident-managment
+├─ backend
+│  ├─ server.js
+│  ├─ routes\...
+│  ├─ models\...
+│  ├─ middleware\...
+│  ├─ package.json
+│  └─ config.env (local env file; do not commit secrets)
+├─ frontend
+│  ├─ src\...
+│  ├─ public\...
+│  ├─ package.json
+│  └─ config.env (local env file for React)
+└─ README.md
 ```
 
-### 2. Backend Setup
+## Prerequisites / पूर्व आवश्यकताएँ
+- Node.js 18+ and npm
+- MongoDB database (Atlas या self‑hosted)
 
-Navigate to the backend directory:
+## Setup & Run (Development) / सेटअप और चलाएँ (डेवलपमेंट)
+
+1) Install dependencies / डिपेंडेंसी इंस्टॉल करें
+
 ```bash
-cd backend
+# from project root
+cd backend && npm install
+cd ../frontend && npm install
 ```
 
-Install dependencies:
-```bash
-npm install
-```
+2) Configure environment / एनवायरनमेंट सेट करें
 
-Create environment file:
-```bash
-cp env.example .env
-```
+- Create `backend/config.env` with values (example below) and NEVER commit real secrets.
+- Create `frontend/config.env` to point the UI to the API base URL.
 
-Update the `.env` file with your configuration:
+Example `backend/config.env` (sample only — replace with your own, keep private):
 ```env
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/incident_management
-JWT_SECRET=your_jwt_secret_key_here
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_long_random_secret
 NODE_ENV=development
-EMAIL_HOST=smtp.gmail.com
+EMAIL_HOST=smtp.example.com
 EMAIL_PORT=587
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASS=your_app_password
+EMAIL_USER=your_email_user
+EMAIL_PASS=your_email_app_password
 ```
 
-Start the backend server:
+Example `frontend/config.env`:
+```env
+REACT_APP_API_URL=http://localhost:5000/api
+```
+
+3) Start services / सर्विसेज़ स्टार्ट करें
+
+In two terminals:
 ```bash
-# Development mode with auto-restart
-npm run dev
+# Terminal 1: Backend
+cd backend && npm run dev
 
-# Or production mode
-npm start
+# Terminal 2: Frontend
+cd frontend && npm start
 ```
+- Backend default: `http://localhost:5000`
+- API base: `http://localhost:5000/api`
+- Frontend default (CRA): `http://localhost:3000`
 
-The backend API will be available at `http://localhost:5000`
+## Available Scripts / उपलब्ध स्क्रिप्ट्स
 
-### 3. Frontend Setup
+Backend (`backend/package.json`):
+- `npm run dev` — start with nodemon (development)
+- `npm start` — start with node (production‑like)
 
-Navigate to the frontend directory:
-```bash
-cd frontend
-```
+Frontend (`frontend/package.json`):
+- `npm start` — run CRA dev server
+- `npm run build` — production build
+- `npm test` — run tests
 
-Install dependencies:
-```bash
-npm install
-```
+## Environment Variables / एनवायरनमेंट वेरिएबल्स
 
-Create environment file:
-```bash
-# Create .env file in frontend directory
-echo "REACT_APP_API_URL=http://localhost:5000/api" > .env
-```
+Backend uses:
+- `PORT` — server port
+- `MONGODB_URI` — MongoDB connection string
+- `JWT_SECRET` — JWT signing secret
+- `NODE_ENV` — environment name
+- `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` — SMTP settings for emails
 
-Start the frontend development server:
-```bash
-npm start
-```
+Frontend uses:
+- `REACT_APP_API_URL` — base API URL used by the React app
 
-The frontend will be available at `http://localhost:3000`
+Security note / सुरक्षा नोट:
+- Do NOT commit real secrets to git. Use `.env`/`config.env` locally and add them to `.gitignore`.
+- For production (e.g., GitHub Actions/Render/Vercel), set environment variables via platform settings.
 
-## API Endpoints
+## Production Build Tips / प्रोडक्शन टिप्स
+- Build frontend: `cd frontend && npm run build` and serve the static files via any host.
+- Run backend with `npm start` and set all required env vars.
+- Configure `REACT_APP_API_URL` to point to your deployed backend API.
 
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - User login
-- `GET /api/auth/me` - Get current user
-- `POST /api/auth/forgot-password` - Forgot password
-
-### Incidents
-- `GET /api/incidents` - Get all incidents for logged-in user
-- `GET /api/incidents/:id` - Get single incident
-- `POST /api/incidents` - Create new incident
-- `PUT /api/incidents/:id` - Update incident
-- `DELETE /api/incidents/:id` - Delete incident
-
-## Usage
-
-### User Registration
-1. Navigate to `/register`
-2. Fill in user details (Name, Email, Phone, Address, Pincode)
-3. City and Country are auto-fetched based on pincode
-4. Create account and automatically log in
-
-### User Login
-1. Navigate to `/login`
-2. Enter email and password
-3. Access dashboard upon successful login
-
-### Incident Management
-1. **Create Incident**: Click "Create New Incident" on dashboard
-2. **View Incidents**: All incidents listed on dashboard
-3. **Edit Incident**: Click on incident to view/edit details
-4. **Delete Incident**: Use delete button on incident detail page
-
-### Incident Rules
-- Users can only view and edit their own incidents
-- Closed incidents cannot be edited
-- Each incident gets a unique ID: FW + 5-digit number + Current Year
-- Incident status: Open, In Progress, Closed
-- Priority levels: High, Medium, Low
-
-## Project Structure
-
-```
-task-job2/
-├── backend/
-│   ├── models/
-│   │   ├── User.js
-│   │   └── Incident.js
-│   ├── routes/
-│   │   ├── auth.js
-│   │   └── incidents.js
-│   ├── middleware/
-│   │   └── auth.js
-│   ├── server.js
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   └── ProtectedRoute.js
-│   │   ├── pages/
-│   │   │   ├── Login.js
-│   │   │   ├── Register.js
-│   │   │   ├── ForgotPassword.js
-│   │   │   ├── Dashboard.js
-│   │   │   ├── CreateIncident.js
-│   │   │   └── IncidentDetail.js
-│   │   ├── services/
-│   │   │   ├── api.js
-│   │   │   ├── authService.js
-│   │   │   └── incidentService.js
-│   │   ├── context/
-│   │   │   └── AuthContext.js
-│   │   ├── App.js
-│   │   └── index.js
-│   └── package.json
-└── README.md
-```
-
-## Development
-
-### Running in Development Mode
-
-1. **Start MongoDB**: Ensure MongoDB is running locally or use MongoDB Atlas
-2. **Start Backend**: `cd backend && npm run dev`
-3. **Start Frontend**: `cd frontend && npm start`
-
-### Environment Variables
-
-#### Backend (.env)
-- `PORT`: Server port (default: 5000)
-- `MONGODB_URI`: MongoDB connection string
-- `JWT_SECRET`: Secret key for JWT tokens
-- `NODE_ENV`: Environment (development/production)
-
-#### Frontend (.env)
-- `REACT_APP_API_URL`: Backend API URL (default: http://localhost:5000/api)
-
-## Features Implemented
-
-### ✅ User Management
-- User registration with validation
-- Secure login with JWT tokens
-- Password hashing with bcrypt
-- Forgot password functionality
-- Auto-fetch city/country from pincode
-
-### ✅ Incident Management
-- Create incidents with auto-generated unique IDs
-- View all user incidents
-- Edit incident details (except closed incidents)
-- Delete incidents
-- Priority and status management
-- User-specific incident access
-
-### ✅ Security
-- JWT-based authentication
-- Protected routes
-- Input validation
-- CORS configuration
-- Password hashing
-
-### ✅ UI/UX
-- Responsive design with Tailwind CSS
-- Modern, clean interface
-- Loading states and error handling
-- Intuitive navigation
-- Form validation feedback
-
-## Troubleshooting
-
-### Common Issues
-
-1. **MongoDB Connection Error**
-   - Ensure MongoDB is running
-   - Check connection string in .env file
-   - Verify database permissions
-
-2. **CORS Issues**
-   - Ensure backend CORS is configured
-   - Check API URL in frontend .env
-
-3. **Authentication Issues**
-   - Clear browser localStorage
-   - Check JWT secret in backend .env
-   - Verify token expiration
-
-4. **Port Conflicts**
-   - Change PORT in backend .env
-   - Update REACT_APP_API_URL in frontend .env
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+## Tech Stack / टेक स्टैक
+- Backend: Node.js, Express, Mongoose, JSON Web Tokens, Nodemailer
+- Frontend: React (CRA), React Router, Axios, Tailwind CSS
 
 ## License
-
-This project is licensed under the ISC License.
-
-## Author
-
-**Mohd Rihan**
-- Assignment for Flexi World
-- Head of Technology: Vipin Upadhyay
-
----
-
-For any questions or support, please contact the development team.
+ISC © Mohd Rihan

@@ -69,7 +69,19 @@ const Dashboard = () => {
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Incident Management System</h1>
-              <p className="text-gray-600">Welcome back, {user?.name}</p>
+              <p className="text-gray-600">Welcome back, <span className='text-blue-500 font-semibold text-xl'>{user?.name}</span> </p>
+              {user?.city && (
+                <div className='flex items-center justify-cente'>
+          <p className="text-gray-700 mt-1">
+            <span className="font-medium text-gray-900">City:</span>{' '}
+            <span className="text-blue-600 font-semibold">{user.city}, </span>
+          </p>
+          <p className="text-gray-700 mt-2 ml-4">
+            <span className="font-medium text-gray-900">Country:</span>{' '}
+            <span className="text-blue-600 font-semibold">{user.country}</span>
+          </p>
+          </div>
+        )}
             </div>
             <div className="flex items-center space-x-4">
               <Link

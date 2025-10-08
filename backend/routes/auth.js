@@ -5,6 +5,8 @@ const User = require('../models/User');
 const auth = require('../middleware/auth');
 const nodemailer = require('nodemailer');
 const router = express.Router();
+const axios = require('axios');
+
 
 // Register
 router.post('/register', [
@@ -58,7 +60,9 @@ router.post('/register', [
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        city: user.city,
+        country: user.country
       }
     });
   } catch (error) {
@@ -102,7 +106,9 @@ router.post('/login', [
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        city: user.city,
+        country: user.country
       }
     });
   } catch (error) {
@@ -149,7 +155,7 @@ router.post('/forgot-password', [
       return res.status(404).json({ message: 'User not found' });
     }
 
-    // Generate reset token (simplified for demo)
+    // Generate reset token 
     const resetToken = jwt.sign(
       { userId: user._id },
       process.env.JWT_SECRET || 'fallback_secret',
@@ -164,7 +170,7 @@ router.post('/forgot-password', [
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
   port: process.env.EMAIL_PORT,
-  secure: false, // true for port 465, false for 587
+  secure: false, // true for port 465, 
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS
@@ -204,7 +210,7 @@ router.post('/reset-password/:token', async (req, res) => {
     const user = await User.findById(decoded.userId);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    user.password = password; // Make sure User model hashes password in pre-save hook
+    user.password = password; // User model hashes password in pre-save hook
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     await user.save();
@@ -220,15 +226,32 @@ router.post('/reset-password/:token', async (req, res) => {
 
 // Helper functions for pincode lookup (simplified)
 async function getCityFromPincode(pincode) {
-  // In a real application, you would use a geocoding API
-  // For demo purposes, return a default city
-  return 'Mumbai';
+  try {
+    const res = await axios.get(`https://api.postalpincode.in/pincode/${pincode}`);
+    const data = res.data[0];
+    if (data.Status === 'Success' && data.PostOffice && data.PostOffice.length > 0) {
+      return data.PostOffice[0].District;
+    }
+    return 'Unknown City';
+  } catch (error) {
+    console.error('Error fetching city:', error);
+    return 'Unknown City';
+  }
 }
 
 async function getCountryFromPincode(pincode) {
-  // In a real application, you would use a geocoding API
-  // For demo purposes, return a default country
-  return 'India';
+  try {
+    const res = await axios.get(`https://api.postalpincode.in/pincode/${pincode}`);
+    const data = res.data[0];
+    if (data.Status === 'Success' && data.PostOffice && data.PostOffice.length > 0) {
+      return data.PostOffice[0].Country;
+    }
+    return 'Unknown Country';
+  } catch (error) {
+    console.error('Error fetching country:', error);
+    return 'Unknown Country';
+  }
 }
+
 
 module.exports = router;

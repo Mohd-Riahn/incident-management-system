@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 
-// Load environment variables
+// Load environment variable
 dotenv.config({ path: './config.env' });
 
 
@@ -16,10 +16,10 @@ app.use(express.json());
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/incidents', require('./routes/incidents'));
-console.log('MONGO_URI hehre:', process.env.MONGODB_URI);
+
 
 // MongoDB connection
-mongoose.connect('mongodb+srv://persnoluse291_db_user:dES5JYsGDbyRX7UB@cluster0.b5cbidj.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0', {
+mongoose.connect(process.env.MONGODB_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
